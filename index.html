@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carga de Documentos</title>
+    <script src="https://upload-widget.cloudinary.com/global/all.js" type="text/javascript"></script>
+    <style>
+        body { 
+            margin: 0; height: 100vh;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            background-color: #E3F2FD !important;
+            background-repeat: no-repeat; background-position: center;
+        }
+        @media (min-width: 601px) { body { background-image: url('https://res.cloudinary.com/dllkhcwzt/image/upload/v1772833240/nzxbwtgbj7xwwohsmyxa.png'); background-size: 98% auto; } }
+        @media (max-width: 600px) { body { background-image: url('https://res.cloudinary.com/dllkhcwzt/image/upload/v1772837299/tkeqdm1bqltr7wr4i3oe.png'); background-size: 98% auto; } }
+
+        #contenedor_carga { display: flex; flex-direction: column; align-items: center; gap: 15px; }
+        
+        select, #btn_subir { 
+            padding: 15px 30px; font-size: 18px; border-radius: 12px; border: 2px solid white;
+        }
+        select { background: white; color: #333; font-weight: bold; cursor: pointer; }
+
+        #btn_subir { 
+            background: rgba(100, 100, 100, 0.7); color: white; font-weight: bold; cursor: pointer;
+            display: flex; align-items: center; gap: 10px;
+        }
+
+        #resultado { display: none; text-align: center; background: rgba(0,0,0,0.7); padding: 20px; border-radius: 15px; width: 85%; margin-top: 20px; }
+        input { width: 90%; padding: 10px; margin-bottom: 10px; border-radius: 5px; border: none; text-align: center; }
+        .btn-copy { padding: 10px 20px; background: #2563EB; color: white; border: none; border-radius: 5px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <div id="contenedor_carga">
+        <select id="tipo_carga">
+            <option value="licencia_vigente">Licencia Vigente</option>
+            <option value="licencia_vencida">Licencia Vencida</option>
+            <option value="licencia_temporal">Licencia Temporal</option>
+        </select>
+
+        <button id="btn_subir">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                <circle cx="12" cy="13" r="4"></circle>
+            </svg>
+            CARGAR DOCUMENTO
+        </button>
+    </div>
+
+    <div id="resultado">
+        <input type="text" id="linkGenerado" readonly placeholder="Link...">
+        <button class="btn-copy" onclick="copiar('linkGenerado', this)">📋 COPIAR LINK</button>
+    </div>
+
+    <script>
+        const widget = cloudinary.createUploadWidget({
+            cloudName: 'dllkhcwzt',
+            uploadPreset: 'licencias temporales' 
+        }, (error, result) => {
+            if (!error && result && result.event === "success") {
+                document.getElementById('resultado').style.display = 'block';
+                document.getElementById('linkGenerado').value = result.info.secure_url;
+            }
+        });
+
+        document.getElementById("btn_subir").addEventListener("click", () => {
+            // Aquí puedes capturar el valor del select si lo necesitas para logs
+            const tipo = document.getElementById("tipo_carga").value;
+            widget.open();
+        });
+
+        function copiar(id, btn) {
+            const el = document.getElementById(id);
+            el.select();
+            document.execCommand("copy");
+            const originalText = btn.innerText;
+            btn.innerText = "✅ ¡COPIADO!";
+            setTimeout(() => { btn.innerText = originalText; }, 2000);
+        }
+    </script>
+</body>
+</html>
